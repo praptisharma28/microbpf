@@ -1,0 +1,17 @@
+[package]
+name = "microbpf-ebpf"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+microbpf-common = { path = "../microbpf-common" }
+
+aya-ebpf = { workspace = true }
+aya-log-ebpf = { workspace = true }
+
+[build-dependencies]
+which = { workspace = true }
+
+[[bin]]
+name = "microbpf"
+path = "src/main.rs"
