@@ -40,8 +40,35 @@ fn try_microbpf(_ctx: TracePointContext)->Result<u32, u32>{
 }
 
 //handle panics in no_std env, we cant panic normally
-#[panic_hanler]
+#[panic_handler]
 fn panic(_info:&core::panic::PanicInfo)-> !{
     //infinite loop, should never be reached
     unsafe {core::hint::unreachable_unchecked()}
 }
+
+//  Why unsafe in Rust?
+
+//   Rust's safety guarantees don't work in kernel space. Here's why:
+
+//   1. No memory safety verification: The eBPF verifier (kernel's checker)
+//   ensures safety, not Rust's compiler
+//   2. Direct memory access: eBPF maps are shared memory between kernel and
+//   userspace - Rust can't track this
+//   3. Concurrent access: Multiple CPU cores might access the map simultaneously,
+//    and Rust can't guarantee the usual ownership rules
+
+//   Why eBPF map operations require unsafe?
+
+//   unsafe { SYSCALL_COUNT.get(&key) }
+
+//   Because:
+//   - Shared mutable state: The map is static mut - multiple threads/cores can
+//   access it
+//   - Kernel memory: You're directly accessing kernel memory structures
+//   - No Rust ownership: The eBPF verifier handles safety, not Rust's borrow
+//   checker
+//   - Race conditions possible: Another CPU could modify the map while you're
+//   reading it
+
+//   The eBPF verifier will still check that your program is safe before loading
+//   it into the kernel!
